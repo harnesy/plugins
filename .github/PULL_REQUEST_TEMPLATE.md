@@ -17,7 +17,7 @@ Written by me / adapted from (name, link, licence):
 
 ## Confirmations
 
-Terms: [contributor terms, version 2026-11-04.1](https://github.com/harnesy/plugins/blob/main/TERMS.md). All boxes must be ticked.
+Terms: [contributor terms, version 2026-12-04.1](https://github.com/harnesy/plugins/blob/main/TERMS.md). All boxes must be ticked.
 
 - [ ] I accept the contributor terms above. I am at least 18, and my GitHub account is mine. If I send for a company, I may bind it.
 - [ ] I have the right to publish everything in this pull request. The code goes out under its `LICENSE` (MIT, Apache-2.0 or CC0-1.0), the card (summary, description, icon, docs pages, screenshots) goes out with it under the same licence. I know it stays public in the history and cannot be called back.

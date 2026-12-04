@@ -1,6 +1,6 @@
 # harnsy plugin catalog contributor terms
 
-Version `2026-11-04.1` · effective on the day the catalog goes live
+Version `2026-12-04.1` · effective on the day the catalog goes live
 
 ## In short
 
