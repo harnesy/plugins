@@ -1,6 +1,6 @@
 # harnsy plugin catalog contributor terms
 
-Version `2026-11-04.1` · effective on the day the catalog goes live
+Version `2026-12-04.1` · effective on the day the catalog goes live
 
 ## In short
 
@@ -142,7 +142,7 @@ The AI reviews are posted as **comments under the GitHub account of the owner of
 
 ## 11. Liability
 
-11.1 The catalog is free and provided «as is». We do not promise it will be available, that a plugin will be accepted or published, or how many people will install it.
+11.1 Browsing the catalog and publishing to it cost nothing. Installing a plugin from the catalog in harnsy needs harnsy Max, under its own license; that is a rule of the edition, not a fee of the catalog. The catalog is provided «as is». We do not promise it will be available, that a plugin will be accepted or published, or how many people will install it.
 
 11.2 You are responsible for what you send and for what your plugin does on other people's computers. We are not a party to the licence between you and the people who use your plugin. You will cover our reasonable costs from a third party's claim caused by your breach of section 4, as far as the law allows.
 
