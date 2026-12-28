@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"io/fs"
 	"os"
 	"os/exec"
@@ -190,8 +191,9 @@ func versionFolders(dir, root string) map[string]map[string]bool {
 }
 
 // checkOneKind: revoked.json names <id>@<version> without a kind, and both kinds are published under packs/<id>/. So an id is a plugin's or a
-// pack's for good, and a version revoked under a listed id is a folder of that very kind: else the id was another thing's before.
-func checkOneKind(p *problems, dir string, revoked []string) {
+// pack's for good (the signer also refuses an id that was published as the other kind). A revoked version whose folder is not here, while others
+// of its id are, is only noted: bad code may be deleted, a file may have gone out alone, and a revocation never waits for a folder.
+func checkOneKind(p *problems, notes *[]string, dir string, revoked []string) {
 	folders := map[string]map[string]map[string]bool{"plugins": versionFolders(dir, "plugins"), "packs": versionFolders(dir, "packs")}
 	for id := range folders["packs"] {
 		if folders["plugins"][id] != nil {
@@ -202,7 +204,7 @@ func checkOneKind(p *problems, dir string, revoked []string) {
 		id, ver, _ := strings.Cut(x, "@")
 		for _, root := range []string{"plugins", "packs"} {
 			if vers := folders[root][id]; vers != nil && !vers[ver] {
-				p.add("revoked.json", "%s is not a version folder under %s/%s — an id that was taken back as another thing is never used again, and a published folder is never removed", x, root, id)
+				*notes = append(*notes, fmt.Sprintf("revoked.json: %s has no folder under %s/%s: it is revoked all the same — is the line right?", x, root, id))
 			}
 		}
 	}

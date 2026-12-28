@@ -15,6 +15,7 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
+	"io"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -57,14 +58,52 @@ type options struct {
 	proofsURL string // the catalog's proof endpoint; empty = «proof not checked yet»
 }
 
-type problems struct{ list []string }
+type problems struct {
+	list []string
+	out  io.Writer // nil: the standard output
+}
 
 func (p *problems) add(file, format string, a ...any) {
 	msg := fmt.Sprintf(format, a...)
 	p.list = append(p.list, file+": "+msg)
 	if os.Getenv("GITHUB_ACTIONS") == "true" {
-		fmt.Printf("::error file=%s::%s\n", file, strings.ReplaceAll(msg, "\n", " "))
+		data := strings.NewReplacer("%", "%25")
+		property := strings.NewReplacer("%", "%25", ":", "%3A", ",", "%2C")
+		fmt.Fprintf(p.writer(), "::error file=%s::%s\n", property.Replace(logLine(file)), data.Replace(logLine(msg)))
 	}
+}
+
+func (p *problems) writer() io.Writer {
+	if p.out == nil {
+		return os.Stdout
+	}
+	return p.out
+}
+
+// print writes the notes and then the problems, a line each.
+func (p *problems) print(notes []string) {
+	for _, n := range notes {
+		fmt.Fprintln(p.writer(), "note: "+logLine(n))
+	}
+	for _, l := range p.list {
+		l = logLine(l)
+		if strings.HasPrefix(strings.TrimLeft(l, " "), "::") { // a file at the root with such a name
+			l = "./" + l
+		}
+		fmt.Fprintln(p.writer(), l)
+	}
+}
+
+// logLine keeps a stranger's text (a file's name, harnsy's words about it) in one line of the log and out of GitHub's commands: those are a
+// line that starts with «::», and «##[…]» anywhere in one.
+func logLine(s string) string {
+	s = strings.Map(func(r rune) rune {
+		if !unicode.IsPrint(r) {
+			return ' '
+		}
+		return r
+	}, s)
+	return strings.ReplaceAll(s, "##[", "## [")
 }
 
 func main() {
@@ -91,12 +130,7 @@ func main() {
 			checkBody(&p, *base, *body)
 		}
 	}
-	for _, n := range notes {
-		fmt.Println("note: " + n)
-	}
-	for _, l := range p.list {
-		fmt.Println(l)
-	}
+	p.print(notes)
 	if len(p.list) > 0 {
 		fmt.Printf("%d problem(s)\n", len(p.list))
 		os.Exit(1)
@@ -153,7 +187,7 @@ func checkTree(p *problems, notes *[]string, dir string, opt options, only map[s
 			}
 		}
 	}
-	checkOneKind(p, dir, revoked)
+	checkOneKind(p, notes, dir, revoked)
 	return plugins, packs
 }
 

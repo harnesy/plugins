@@ -235,3 +235,25 @@ func TestBody(t *testing.T) {
 	want(t, body("version 2026-11-04.1\n"+boxes+"- [ ] no\n"), "not ticked")
 	want(t, body("version 2026-11-04.1\n- [x] one\n"), fmt.Sprintf("fewer than %d", minBoxes))
 }
+
+// #13993, N12: a file's name and harnsy's words about a stranger's folder stay inside one line, and none of it is a command to GitHub.
+func TestAStrangersTextIsOneLine(t *testing.T) {
+	t.Setenv("GITHUB_ACTIONS", "true")
+	evil := "a\n::warning::x\r::stop-commands::y\u2028##[error]z,line=1:%0A::b"
+	var p problems
+	var out strings.Builder
+	p.out = &out
+	p.add(evil, "refused: %s", evil)
+	p.add(" ::notice::a file at the root", "x")
+	p.print([]string{evil})
+	lines := strings.Split(strings.TrimSuffix(out.String(), "\n"), "\n")
+	if len(lines) != 5 || strings.ContainsAny(out.String(), "\r\u2028") || strings.Contains(out.String(), "##[") {
+		t.Fatalf("%q", lines)
+	}
+	if !strings.HasPrefix(lines[0], "::error file=a %3A%3Awarning%3A%3Ax ") || strings.Count(strings.SplitN(lines[0], "::refused: ", 2)[0], ",") != 0 || !strings.Contains(lines[0], "%250A") {
+		t.Errorf("the annotation: %q", lines[0])
+	}
+	if !strings.HasPrefix(lines[2], "note: a ::warning::x ") || !strings.HasPrefix(lines[3], "a ::warning::x ") || !strings.HasPrefix(lines[4], "./ ::notice::") {
+		t.Errorf("the lines: %q", lines[2:])
+	}
+}

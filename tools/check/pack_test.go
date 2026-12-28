@@ -90,14 +90,18 @@ func TestPackAnswers(t *testing.T) {
 func TestAnIdIsOneKinds(t *testing.T) {
 	h := both(t, packAnswer)
 	want(t, run(t, packCatalog(t, func(w func(string, string)) { w("plugins/harnsy/deals/0.1.0/plugin.yaml", "name: deals\n") }), h), "is a plugin already")
-	revoke := func(x string) []string {
-		return run(t, packCatalog(t, func(w func(string, string)) { w("revoked.json", `["`+x+`"]`) }), h)
+	revoke := func(x string) ([]string, []string) {
+		var p problems
+		var notes []string
+		checkTree(&p, &notes, packCatalog(t, func(w func(string, string)) { w("revoked.json", `["`+x+`"]`) }), options{harnsy: h}, nil, account{})
+		return p.list, notes
 	}
-	want(t, revoke("harnsy/deals@0.9.0"), "not a version folder under packs/harnsy/deals")
-	want(t, revoke("acme/crm@0.9.0"), "not a version folder under plugins/acme/crm")
-	for _, x := range []string{"harnsy/deals@1.0.0", "acme/crm@1.0.0", "acme/gone@1.0.0"} {
-		if got := revoke(x); len(got) != 0 {
-			t.Fatalf("%s: %v", x, got)
+	// a version without its folder is revoked all the same: the revocation does not wait, a note asks whether the line is right
+	for x, note := range map[string]string{"harnsy/deals@1.0.0": "", "acme/crm@1.0.0": "", "acme/gone@1.0.0": "",
+		"harnsy/deals@0.9.0": "harnsy/deals@0.9.0 has no folder under packs/harnsy/deals", "acme/crm@0.9.0": "acme/crm@0.9.0 has no folder under plugins/acme/crm"} {
+		got, notes := revoke(x)
+		if all := strings.Join(notes, "\n"); len(got) != 0 || strings.Contains(all, "has no folder") != (note != "") || !strings.Contains(all, note) {
+			t.Fatalf("%s: %v\nnotes %v", x, got, notes)
 		}
 	}
 }
