@@ -1,6 +1,6 @@
 # harnsy plugin catalog contributor terms
 
-Version `2026-12-04.1` · effective on the day the catalog goes live
+Version `2026-12-28.1` · effective 28 December 2026
 
 ## In short
 
@@ -81,7 +81,7 @@ You promise that, for each plugin version:
 (4) a **person**, the owner of the catalog, who reads the reviews and merges, asks for changes or closes.
 The AI reviews are posted as **comments under the GitHub account of the owner of the catalog** (Pavel Buchnev), because the AI agents use that account. The first line of every AI review says it was written by an AI; **a comment from that account without this line is the owner’s own**. The AI reviewers recommend: they write comments only, they never use GitHub’s «Approve» or «Request changes» and they never merge. A review by an AI agent never stands in for the person's decision: only the owner’s own merge, or the owner’s own written decision to ask for changes or to close, is the decision.
 
-5.2 Merging is the decision to accept. After a merge, our server packs the version from your folder, checks the proof, signs the pack with the catalog's key and publishes it on plugins.harnsy.dev, normally within an hour. We do not promise a review time and we are not obliged to accept or publish anything.
+5.2 Merging is the decision to accept. Publishing is a separate step, and a merge does not start it: when the owner of the catalog says yes to the publication, we pack the version from your folder, check the proof, sign the pack on our server with the catalog's key and publish it on plugins.harnsy.dev. We do not promise a time for the review or for the publication, and we are not obliged to accept or publish anything.
 
 5.3 «Changes requested» means fix it in the same pull request, as often as you like. Any change to the code changes the version's identity: prepare it again on your node. A rejection is final for that plugin when it is a near-copy or has a harmful purpose.
 
