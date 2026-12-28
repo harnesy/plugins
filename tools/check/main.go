@@ -1,7 +1,7 @@
-// check reads the plugin catalog and says what the plugins.harnsy.dev signer and curator would refuse. It never runs a plugin:
-// `harnsy plugin check` only compiles the Lua and reads the page scripts.
+// check reads the catalog (plugins/ and packs/) and says what the plugins.harnsy.dev signer and curator would refuse. It never runs a plugin:
+// `harnsy plugin check` only compiles the Lua and reads the page scripts, `harnsy bundle check` reads a pack.
 //
-//	check [--dir <catalog checkout>] [--harnsy harnsy]                every publisher and plugin version
+//	check [--dir <catalog checkout>] [--harnsy harnsy]                every publisher, plugin version and pack
 //	check --dir <pr checkout> --base <base checkout> --author <login> --author-id <id> [--body <file>] [--proofs-url <url>]
 //	                                                                  plus the pull-request rules (and the template's boxes)
 //
@@ -84,7 +84,7 @@ func main() {
 	if *base != "" {
 		only = changedVersions(*dir, *base)
 	}
-	versions := checkTree(&p, &notes, *dir, opt, only, account{*author, *authorID})
+	versions, packs := checkTree(&p, &notes, *dir, opt, only, account{*author, *authorID})
 	if *base != "" {
 		checkPullRequest(&p, *dir, *base, account{*author, *authorID})
 		if *body != "" {
@@ -101,17 +101,16 @@ func main() {
 		fmt.Printf("%d problem(s)\n", len(p.list))
 		os.Exit(1)
 	}
-	fmt.Printf("ok: %d plugin version(s)\n", versions)
+	fmt.Printf("ok: %d plugin version(s), %d pack version(s)\n", versions, packs)
 }
 
-// checkTree checks every publisher file and every plugin version under dir. `only` (the pull request's new versions) limits the
-// harnsy runs and the proof lookup; nil = all.
-func checkTree(p *problems, notes *[]string, dir string, opt options, only map[string]bool, author account) int {
+// checkTree checks every publisher file, every plugin version and every pack version under dir. `only` (the pull request's new versions)
+// limits the harnsy runs and the proof lookup; nil = all.
+func checkTree(p *problems, notes *[]string, dir string, opt options, only map[string]bool, author account) (plugins, packs int) {
 	pubs, _ := filepath.Glob(filepath.Join(dir, "publishers", "*.json"))
 	for _, f := range pubs {
 		checkPublisher(p, dir, f)
 	}
-	n := 0
 	vers, _ := filepath.Glob(filepath.Join(dir, "plugins", "*", "*", "*"))
 	sort.Strings(vers)
 	for _, v := range vers {
@@ -126,15 +125,27 @@ func checkTree(p *problems, notes *[]string, dir string, opt options, only map[s
 		rel = filepath.ToSlash(rel)
 		run := only == nil || only[rel]
 		checkVersion(p, notes, dir, v, opt, run, author)
-		n++
+		plugins++
 	}
 	checkSidecars(p, dir)
+	vers, _ = filepath.Glob(filepath.Join(dir, "packs", "*", "*", "*"))
+	sort.Strings(vers)
+	for _, v := range vers {
+		rel, _ := filepath.Rel(dir, v)
+		rel = filepath.ToSlash(rel)
+		if st, err := os.Lstat(v); err != nil || !st.IsDir() {
+			p.add(rel, "not a version folder — want packs/<publisher>/<name>/<MAJOR.MINOR.PATCH>/")
+			continue
+		}
+		checkPack(p, notes, dir, v, opt, only == nil || only[rel])
+		packs++
+	}
+	var revoked []string
 	if b, err := os.ReadFile(filepath.Join(dir, "revoked.json")); err == nil {
-		var r []string
-		if err := json.Unmarshal(b, &r); err != nil {
+		if err := json.Unmarshal(b, &revoked); err != nil {
 			p.add("revoked.json", "not a JSON list of strings — write [\"<publisher>/<name>@<version>\", …]")
 		}
-		for _, x := range r {
+		for _, x := range revoked {
 			id, ver, ok := strings.Cut(x, "@")
 			pub, name, ok2 := strings.Cut(id, "/")
 			if !ok || !ok2 || !partRE.MatchString(pub) || !partRE.MatchString(name) || !semverRE.MatchString(ver) {
@@ -142,7 +153,8 @@ func checkTree(p *problems, notes *[]string, dir string, opt options, only map[s
 			}
 		}
 	}
-	return n
+	checkOneKind(p, dir, revoked)
+	return plugins, packs
 }
 
 type publisher struct {
@@ -260,12 +272,12 @@ func contains(xs []string, s string) bool {
 	return false
 }
 
-// changedVersions: the plugin version folders whose files differ between the pull request and its base («plugins/<pub>/<name>/<ver>»).
+// changedVersions: the version folders whose files differ between the pull request and its base («plugins/<pub>/<name>/<ver>», «packs/…»).
 func changedVersions(dir, base string) map[string]bool {
 	out := map[string]bool{}
 	for f := range changedFiles(dir, base) {
 		parts := strings.Split(f, "/")
-		if len(parts) >= 5 && parts[0] == "plugins" {
+		if len(parts) >= 5 && (parts[0] == "plugins" || parts[0] == "packs") {
 			out[strings.Join(parts[:4], "/")] = true
 		}
 	}
@@ -301,14 +313,14 @@ func changedFiles(dir, base string) map[string]bool {
 	return changed
 }
 
-// checkPullRequest: one publisher, at most one new plugin version, published versions untouched, the publisher's own GitHub account.
+// checkPullRequest: one publisher, at most one new version of a plugin or a pack, published versions untouched, the publisher's own GitHub account.
 func checkPullRequest(p *problems, dir, base string, author account) {
 	changed := changedFiles(dir, base)
 	pubs, versions := map[string]bool{}, map[string]bool{}
 	for f := range changed {
 		parts := strings.Split(f, "/")
 		switch {
-		case parts[0] == "plugins" && len(parts) >= 5 && semverRE.MatchString(parts[3]):
+		case (parts[0] == "plugins" || parts[0] == "packs") && len(parts) >= 5 && semverRE.MatchString(parts[3]):
 			pubs[parts[1]] = true
 			v := strings.Join(parts[:4], "/")
 			versions[v] = true
@@ -322,14 +334,14 @@ func checkPullRequest(p *problems, dir, base string, author account) {
 		case f == "revoked.json":
 			checkRevokedChange(p, dir, base, author)
 		default:
-			p.add(f, "outside plugins/ and publishers/ — only maintainers change this; a contribution touches its own folders")
+			p.add(f, "outside plugins/, packs/ and publishers/ — only maintainers change this; a contribution touches its own folders")
 		}
 	}
 	if len(pubs) > 1 {
 		p.add("pull request", "touches %d publishers — one pull request, one publisher", len(pubs))
 	}
 	if len(versions) > 1 {
-		p.add("pull request", "touches %d plugin versions — one pull request, one plugin version", len(versions))
+		p.add("pull request", "touches %d plugin versions or packs — one pull request, one version", len(versions))
 	}
 	for pub := range pubs {
 		owner := filepath.Join(base, "publishers", pub+".json")

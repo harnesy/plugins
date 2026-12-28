@@ -196,7 +196,7 @@ func TestPullRequest(t *testing.T) {
 		w("plugins/acme/crm/1.1.0/plugin.yaml", "name: crm\n")
 		w("plugins/acme/crm/1.2.0/plugin.yaml", "name: crm\n")
 	}), "plugin versions")
-	want(t, pr(func(w func(string, string)) { w("README.md", "changed") }), "outside plugins/")
+	want(t, pr(func(w func(string, string)) { w("README.md", "changed") }), "outside plugins/, packs/")
 	want(t, pr(func(w func(string, string)) { w("plugins/other/x/1.0.0/plugin.yaml", "name: x\n") }), "a new publisher")
 	var p problems
 	checkPullRequest(&p, catalog(t, func(w func(string, string)) { w("plugins/acme/crm/1.1.0/plugin.yaml", "name: crm\n") }), base, account{"mallory", 7})
