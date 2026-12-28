@@ -49,10 +49,10 @@ One plugin version per pull request:
   listing:
     summary: "Deals and clients on a page of the project."     # one line, at most 160 characters
     description: "What it does, for whom, an example."          # plain text, at most 500 characters
-    icon: listing/icon.png                                      # square PNG or WebP, at most 100 KB
+    icon: listing/icon.png                                      # square PNG or WebP, at most 1024x1024 and 100 KB
     docs:                                                       # up to 8 pages of Markdown, 24 KB each
       - {slug: usage, title: How to use it, file: listing/docs/usage.md}
-    screens:                                                    # up to 6 pictures with a short description
+    screens:                                                    # up to 6 PNG or WebP, 640x400 to 2560x1600, 800 KB each
       - {file: listing/screens/board.png, alt: The board with five stages}
   ```
 
@@ -61,6 +61,10 @@ One plugin version per pull request:
   the project and sends data out, say so in one sentence («Reads the project's items and sends them to api.github.com»).
   It also says what the plugin does not do. The icon and pictures: you must have the right to use them (they go out under the
   plugin's licence), with no personal data or secrets on them. The title is the `title` of `plugin.yaml`.
+
+  Pictures are the only files that are not text, and they have two places: `listing/icon.png` (or `.webp`) and
+  `listing/screens/<name>.png` (or `.webp`), names in lowercase, each named in the card. The check reads the content, not
+  the name: a real, still PNG or WebP with nothing after its end. SVG, JPEG and GIF are not taken.
 
 Rules the check and the review apply:
 
@@ -85,8 +89,10 @@ Rules the check and the review apply:
   code change means preparing the version again on your node.
 - **Card review** by the catalog curator (an AI agent of harnsy): it matches every line of your card to what
   `harnsy plugin check` reports and lists what to change.
-- **A person decides.** The AI reviews are posted as comments under the owner’s GitHub account; the first line of each says an AI wrote it, and they are advice, never an approval. The owner of the catalog reads the reviews and merges, asks for changes or closes. Merged
-  plugins appear on plugins.harnsy.dev within an hour. Nobody but that person promises publication.
+- **A person decides.** The AI reviews are posted as comments under the owner’s GitHub account; the first line of each says an AI wrote it, and they are advice, never an approval. The owner of the catalog reads the reviews and merges, asks for changes or closes. Nobody
+  but that person promises publication.
+- **Publishing is a step of its own.** A merge does not put the plugin on plugins.harnsy.dev by itself: we pack, sign and
+  publish it by hand, after the owner of the catalog says yes to that publication. We promise no time for it.
 
 ## 5. Licence and terms
 

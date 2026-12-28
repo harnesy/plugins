@@ -90,11 +90,12 @@ func checkVersion(p *problems, notes *[]string, dir, v string, opt options, run 
 	if _, err := os.Stat(filepath.Join(dir, "publishers", pub+".json")); err != nil {
 		p.add(rel, "no publishers/%s.json — add it with your name, description and GitHub login", pub)
 	}
-	// Files: text only, no links, no bundles, no hidden files, no minified code.
+	// Files: text and the card's pictures only, no links, no bundles, no hidden files, no minified code.
 	var total int64
 	nFiles := 0
 	hasLicence := false
 	var licenceText string
+	var pictures []string
 	filepath.WalkDir(v, func(f string, d fs.DirEntry, err error) error {
 		if err != nil || d.IsDir() {
 			return err
@@ -123,11 +124,16 @@ func checkVersion(p *problems, notes *[]string, dir, v string, opt options, run 
 		if err != nil {
 			return err
 		}
+		if isCardPicture(in) {
+			pictures = append(pictures, in)
+			checkPicture(p, fr, in, b)
+			return nil
+		}
 		if len(b) > maxFile {
 			p.add(fr, "%d bytes, at most %d", len(b), maxFile)
 		}
 		if !utf8.Valid(b) || bytes.IndexByte(b, 0) >= 0 {
-			p.add(fr, "not UTF-8 text — no binaries in a plugin; scripts are source code only")
+			p.add(fr, "not UTF-8 text — no binaries in a plugin but the card's pictures (%s); scripts are source code only", picturePlaces)
 			return nil
 		}
 		s := string(b)
@@ -173,6 +179,7 @@ func checkVersion(p *problems, notes *[]string, dir, v string, opt options, run 
 	} else if run {
 		*notes = append(*notes, rel+": harnsy not given (--harnsy), so `plugin check` and `plugin pack` were not run")
 	}
+	checkPictureSet(p, rel, pictures, res.Listing)
 	checkCard(p, v, rel, res, ran)
 	if run {
 		checkProof(p, notes, rel, res, ran, opt, author)

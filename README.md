@@ -19,8 +19,9 @@ plugin runs with the rights you give it.
 3. **Code review.** harnsy's AI security reviewer (an AI agent) reads the Lua and page scripts of exactly this version: does the code do
    only what `plugin.yaml` declares, and does project data leave only to the declared hosts?
 4. **Card.** The catalog curator (an AI agent) checks that the card says exactly what the plugin does and asks for, in plain words.
-5. **A person decides.** The owner of the catalog approves each publication and merges. The AI reviews above are comments under the owner’s GitHub account, each starting with a line that says an AI wrote it; they are advice, never an approval. Then our server packs the
-   version, signs it with the catalog key and publishes it on plugins.harnsy.dev. The signing key never leaves our server.
+5. **A person decides.** The owner of the catalog approves each publication and merges. The AI reviews above are comments under the owner’s GitHub account, each starting with a line that says an AI wrote it; they are advice, never an approval.
+6. **Publishing** is a step of its own, done by hand after the owner's yes: the version is packed, signed with the catalog
+   key on our server and published on plugins.harnsy.dev. The signing key never leaves our server.
 
 “Verified by harnsy” means that harnsy’s AI security reviewer read this version’s code and found that it matches what
 it declares. It is a review of one version, not a guarantee against bugs. See the contributor terms (TERMS.md,
