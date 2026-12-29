@@ -14,7 +14,7 @@ import (
 )
 
 // Solution Packs: packs/<publisher>/<name>/<version>/, a folder with pack.yaml (harnsy's /docs/pack-v1.md). What a pack may be and say is
-// harnsy's to judge (`harnsy bundle check --json`, harnsy 0.13 or newer); here are the rules of the repository and of the signer.
+// harnsy's to judge (`harnsy bundle check --json`, harnsy 0.12 or newer); here are the rules of the repository and of the signer.
 
 const (
 	packPublisher = "harnsy" // the only publisher of packs for now
@@ -142,7 +142,7 @@ func runPackCheck(p *problems, notes *[]string, rel, abs, pub, name, ver, harnsy
 		if err != nil {
 			msg = err.Error()
 		}
-		p.add(rel, "`harnsy bundle check --json` gave no answer (%s) — it needs harnsy 0.13 or newer (tools/harnsy-version)", msg)
+		p.add(rel, "`harnsy bundle check --json` gave no answer (%s) — it needs harnsy 0.12 or newer, and 0.12.0-rc.3 is too early (tools/harnsy-version)", msg)
 		return
 	}
 	if !res.OK {

@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-const packAnswer = `{"ok": true, "kind": "pack", "id": "harnsy/deals", "version": "1.0.0", "harnsy": ">=0.13.0", "manifest_sha256": "abc123", "card": {}}`
+const packAnswer = `{"ok": true, "kind": "pack", "id": "harnsy/deals", "version": "1.0.0", "harnsy": ">=0.12.0", "manifest_sha256": "abc123", "card": {}}`
 
 // packCatalog writes a catalog with one pack harnsy/deals 1.0.0 beside the plugin acme/crm.
 func packCatalog(t *testing.T, edit func(write func(rel, content string))) string {
@@ -78,7 +78,7 @@ func TestPackAnswers(t *testing.T) {
 	dir := packCatalog(t, nil)
 	for name, c := range map[string]struct{ answer, want string }{
 		"refused":       {`{"ok": false, "kind": "pack", "error": {"code": "pack_format", "message": "every text in ru, en, es", "lines": ["pack.yaml: listing.title lacks es"]}}`, "listing.title lacks es"},
-		"an old harnsy": {"error: --json is not for a bundle of kind pack", "harnsy 0.13 or newer"},
+		"an old harnsy": {"error: --json is not for a bundle of kind pack", "harnsy 0.12 or newer"},
 		"another id":    {strings.Replace(packAnswer, "harnsy/deals", "harnsy/other", 1), "but the path says"},
 		"another ver":   {strings.Replace(packAnswer, `"version": "1.0.0"`, `"version": "1.0.1"`, 1), "but the path says"},
 		"a plugin":      {strings.Replace(packAnswer, `"kind": "pack"`, `"kind": "plugin"`, 1), "not a pack"},
