@@ -1,0 +1,151 @@
+{
+  "version": "1",
+  "kind": "final",
+  "looked_at": 68,
+  "rows": [
+    {
+      "id": "1",
+      "title": "Hotel Lipa, bread for a month",
+      "cells": {
+        "person": "Irina",
+        "price": 186000,
+        "idle": 23,
+        "do": "Remind them about the invoice",
+        "task": null
+      },
+      "text": "Hello! We sent you an invoice for the hotel's bread, and I want to make sure it arrived. If you need to change the quantity or the delivery days, write to me and we will fix it. Have you had a chance to look at it?"
+    },
+    {
+      "id": "2",
+      "title": "Polden café chain",
+      "cells": {
+        "person": "Oleg",
+        "price": 165000,
+        "idle": 19,
+        "do": "Offer the new price list",
+        "task": "2026-12-30"
+      },
+      "text": "Hello! You asked for our new price list for bread and pastries. It is ready. Where should I send it?"
+    },
+    {
+      "id": "3",
+      "title": "Factory canteen",
+      "cells": {
+        "person": "Irina",
+        "price": 148000,
+        "idle": 14,
+        "do": "Find out who decides",
+        "task": "2026-12-30"
+      },
+      "text": "Hello! We sent you an offer on bread for the canteen. I am happy to answer any questions. Could you tell me who is the best person to discuss the terms with?"
+    },
+    {
+      "id": "4",
+      "title": "Ugol coffee shop, breakfasts",
+      "cells": {
+        "person": "Oleg",
+        "price": 132000,
+        "idle": 11,
+        "do": "Ask about the trial batch",
+        "task": null
+      },
+      "text": "Hello! We brought you a trial batch of pastries for breakfasts. If you would like to swap anything, tell me and we will find something else. How did your guests like it?"
+    },
+    {
+      "id": "5",
+      "title": "Prichal restaurant, dinner bread",
+      "cells": {
+        "person": "Irina",
+        "price": 120000,
+        "idle": 31,
+        "do": "Send the contract",
+        "task": null
+      },
+      "text": "Hello! We agreed on bread for your dinners, and the contract is the last step. I would like to send it straight to the person who will check it. Which email should I use?"
+    },
+    {
+      "id": "6",
+      "title": "Ritm fitness club, snacks",
+      "cells": {
+        "person": "Oleg",
+        "price": 110000,
+        "idle": 16,
+        "do": "Ask if the ingredients suit them",
+        "task": "2026-12-30"
+      },
+      "text": "Hello! We sent you the ingredients and calories of the snacks for the club. If something does not suit you, tell me and we will find a replacement. Does everything look right?"
+    },
+    {
+      "id": "7",
+      "title": "Wedding cake, 120 guests",
+      "cells": {
+        "person": "Irina",
+        "price": 94000,
+        "idle": 9,
+        "do": "Help them choose the filling",
+        "task": null
+      },
+      "text": "Hello! After the tasting you were choosing between two fillings for the wedding cake. If you are still unsure, I can tell you how they differ. Which one did you settle on?"
+    },
+    {
+      "id": "8",
+      "title": "Vektor office, pies on Fridays",
+      "cells": {
+        "person": "Oleg",
+        "price": 84000,
+        "idle": 12,
+        "do": "Agree on the first delivery",
+        "task": "2026-12-30"
+      },
+      "text": "Hello! You wanted us to bring pies to your office on Fridays. All that is left is to pick the first delivery. Which Friday shall we start with?"
+    },
+    {
+      "id": "9",
+      "title": "Company anniversary cake",
+      "cells": {
+        "person": "Irina",
+        "price": 72000,
+        "idle": 10,
+        "do": "Ask about the sketch",
+        "task": "2026-12-30"
+      },
+      "text": "Hello! We sent you a sketch of the cake for your company's anniversary. If anything needs changing, write to me and we will fix it. Have you been able to show it to the director?"
+    },
+    {
+      "id": "10",
+      "title": "Raduga children's centre, party cakes",
+      "cells": {
+        "person": "Oleg",
+        "price": 55000,
+        "idle": 17,
+        "do": "Find out the party date",
+        "task": "2026-12-30"
+      },
+      "text": "Hello! You asked about nut-free cakes for children's parties. We do make them. When is your next party?"
+    },
+    {
+      "id": "11",
+      "title": "Cupcakes for an office party, 150 pieces",
+      "cells": {
+        "person": "Irina",
+        "price": 38000,
+        "idle": 8,
+        "do": "Ask what they decided",
+        "task": "2026-12-30"
+      },
+      "text": "Hello! We gave you a price for 150 cupcakes for your office party. If the number has changed, I will work it out again. What have you decided?"
+    },
+    {
+      "id": "12",
+      "title": "Christening cake",
+      "cells": {
+        "person": "Oleg",
+        "price": 36000,
+        "idle": 26,
+        "do": "Check the date",
+        "task": null
+      },
+      "text": "Hello! You asked about a christening cake and were going to tell us the date later. Send it over once it is set and we will schedule the order. Do you know the date yet?"
+    }
+  ]
+}
