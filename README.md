@@ -32,12 +32,13 @@ section 5.4).
 ```
 plugins/<publisher>/<name>/<version>/          one plugin version, exactly as «Prepare for catalog» gave it: plugin.yaml, lua/…, web/…
 plugins/<publisher>/<name>/<version>/listing/  its card: the `listing` block of plugin.yaml, icon, docs pages and screenshots (inside the plugin)
+packs/<publisher>/<name>/<version>/            one version of a ready-made pack for harnsy 0.12 and newer: pack.yaml and its files; harnsy's own for now
 publishers/<publisher>.json                    the publisher: shown name, description, GitHub login(s)
-revoked.json                                   withdrawn versions
+revoked.json                                   withdrawn versions, of plugins and of packs
 tools/check/                                   the automatic check
 ```
 
-A published version never changes; a change is a new version folder.
+A published version never changes; a change is a new version folder. A name is a plugin's or a pack's, never both.
 
 ## Licences
 
