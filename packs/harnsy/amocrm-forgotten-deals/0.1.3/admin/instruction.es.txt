@@ -1,0 +1,28 @@
+¡Hola! Necesito tu ayuda como administrador de amoCRM: crea, por favor, una clave para un programa llamado harnsy. Con ella, harnsy leerá los negocios una vez por semana y preparará una lista de los que llevan tiempo parados. harnsy no cambiará nada en amoCRM.
+
+Necesitarás el correo de tu cuenta de amoCRM: ahí llegará un código.
+
+1. Crea la conexión
+En amoCRM abre «amoМаркет» (la tienda) y pulsa ··· → «Создать интеграцию» (Crear integración). Después elige la fila de arriba, «Внешняя интеграция» (Integración externa).
+
+IMPORTANTE. Usa solo «Внешняя интеграция» (Integración externa). No pulses «Приватная интеграция» (Integración privada): es para desarrolladores, ahí amoCRM pide el pasaporte y desactiva su soporte para siempre.
+
+2. Rellena cuatro campos
+Enlace: https://harnsy.dev
+Nombre: harnsy
+«Описание» (Descripción): harnsy
+En «Предоставить доступ» (Dar acceso) marca «Доступ к данным аккаунта» (Acceso a los datos de la cuenta), aunque ponga «Все» (Todos), y pulsa «Сохранить» (Guardar).
+
+3. Escribe el código del correo
+Pulsa «Отправить код» (Enviar código). En un par de minutos llegará un correo, «amoCRM verification code», con seis cifras. ¿No llega? Mira en Spam.
+¿amoCRM muestra «Упс!» (¡Uy!)? Suele pasar cuando termina la prueba o la suscripción de amoCRM. Renuévala y pide el código de nuevo.
+
+4. Copia la clave
+«Установленные» (Instaladas) → harnsy → «Ключи и доступы» (Claves y accesos) → «Сгенерировать токен» (Generar token). Elige el plazo más largo. Puedes escribir la fecha, por ejemplo 01.12.2031. Pulsa ese día en el calendario. Después pulsa «Подтвердить» (Confirmar) y copia la clave. amoCRM la muestra una sola vez.
+
+5. Entrega dos datos a quien te lo pidió
+- la dirección de tu amoCRM, por ejemplo empresa.amocrm.ru;
+- la clave, completa.
+La clave abre los datos de tu amoCRM, como una contraseña. Lo mejor es que la pegues tú en la página del paquete en harnsy, en el ordenador de quien te lo pidió. Si no es posible, envía la clave en privado, no a un chat de grupo, y borra el mensaje cuando todo funcione.
+
+Si cambias de idea, desactiva la integración harnsy en amoCRM y la clave dejará de funcionar al instante.

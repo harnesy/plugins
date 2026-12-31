@@ -1,0 +1,152 @@
+title:
+  ru: Забытые сделки за неделю
+  en: Forgotten deals of the week
+  es: Negocios olvidados de la semana
+days: mon
+at: 09:00
+instruction:
+  ru: |
+    Найдите забытые сделки в amoCRM и подготовьте список с сообщением клиенту.
+
+    Что смотреть:
+    - Воронки: {{pipelines}}
+    - Чьи сделки: {{people}}
+    - Сделка забыта, если она открыта и в ней ничего не происходило дольше {{days}} дн.
+
+    Номер в скобках (`id`) — номер воронки или сотрудника в amoCRM. Отбирайте по нему (`pipeline_id`, `responsible_user_id`), а не по названию: названия повторяются. Номеров в строке нет — берите всех.
+
+    1. **Папка и справочники.** Первой командой заведите свою новую папку внутри временной папки, которую вам дала harnsy. На macOS и Linux: `mktemp -d "${TMPDIR:-/tmp}/deals-XXXXXX"`. На Windows, в PowerShell: `(New-Item -ItemType Directory (Join-Path $env:TEMP "deals-$(Get-Random)")).FullName`. Команда напечатает путь: дальше пишите его целиком. Всё, что вы создаёте в этой работе, лежит только в этой папке: ответы amoCRM, выборки, скрипты, `result.json`. Рядом с ней, в других временных папках и в папке проекта ничего не создавайте.
+    Прочитайте в файлы `account` (нужен `currency_symbol` — знак валюты сумм), `leads/pipelines` (воронки и этапы) и `users?limit=250` (имена ответственных). Имён нет — работайте без них. Этапы 142 и 143 в любой воронке — закрытые сделки, успешные и проигранные. Открытые — все остальные, кроме этапа с `type` 1 («Неразобранное»).
+
+    2. **Сделки.** Читайте страницами по 250, начиная с тех, что дольше всего не менялись:
+    `harnsy api GET "proxy/{{keys.amocrm}}/api/v4/leads?limit=250&page=1&order[updated_at]=asc" --out "<ваша папка>/leads-001.json"`, затем `page=2` и дальше, пока в ответе есть `_links.next`. Чтобы не читать закрытые сделки, добавьте отбор по открытым этапам нужных воронок: `&filter[statuses][0][pipeline_id]=…&filter[statuses][0][status_id]=…`, для каждого этапа свой номер в скобках. Проверьте скриптом первую страницу: если в ней есть закрытые сделки или amoCRM ответила ошибкой, отбор у этого клиента не работает. С отбором читайте не больше 20 страниц (5 000 открытых сделок). Отбор не работает — начните заново без него и с самых свежих, `order[updated_at]=desc`: иначе весь предел уйдёт на давно закрытые сделки. Лишнее отбрасывайте скриптом, читайте не больше 100 страниц (25 000 сделок). Страницы идут в файлы, поэтому их число лимит подписки не тратит.
+
+    3. **Свежие разговоры.** Примечание, звонок или сообщение в чате не меняют дату сделки, поэтому прочитайте их отдельно, тоже в файлы:
+    - `leads/notes?limit=250&page=1&order[updated_at]=desc` и дальше, пока на странице есть примечания моложе {{days}} дн.;
+    - `events?limit=100&page=1&filter[entity][]=lead&filter[type][]=incoming_chat_message&filter[type][]=outgoing_chat_message&filter[created_at][from]=…` (время в секундах, {{days}} дн. назад). Ошибка — работайте без них.
+    Не больше 20 страниц каждого.
+
+    4. **Отбор.** Скриптом, не глазами, оставьте открытые сделки нужных воронок и ответственных. Это число — «сколько всего посмотрели», `looked_at`. Из них забытые те, у которых и `updated_at`, и последнее примечание (`created_at`), и последнее сообщение старше {{days}} дн. Дни без движения — полные сутки от самого позднего из этих событий до сейчас. Возьмите из каждой только `id`, `name`, `price`, `responsible_user_id`, `updated_at`, `closest_task_at`, `pipeline_id`, `status_id`. `closest_task_at` пуст — в сделке нет задачи. Расположите от самых дорогих к дешёвым.
+    Человек просит отбор по сумме («от 100 000», «не показывайте дешевле 100 000», «до 50 000»), сейчас или постоянно, — правило всегда одно: в списке остаются только сделки, у которых сумма указана и подходит. Сделку без суммы (в amoCRM пусто или 0) тоже уберите и скажите об этом в итоге: «По вашей просьбе не показаны 18 сделок дешевле 100 000 и 3 сделки, где сумма не указана». Человек сам сказал, как быть со сделками без суммы, — сделайте, как он сказал.
+
+    5. **Что написать клиенту.** Для первых 50 сделок списка прочитайте последние примечания: `leads/<id>/notes?limit=10&order[id]=desc`, и имя контакта: `leads/<id>?with=contacts`, затем `contacts/<id>`. Все эти запросы сделайте одним скриптом. Выберите из ответов только тексты примечаний, их даты и имя. По ним напишите:
+    - что сделать человеку, одной короткой строкой и всегда по-русски, на каком бы языке ни была сделка: «Позвоните и спросите, получил ли он расчёт». В сделке нет задачи — закончите строку словами «и поставьте задачу»: «Позвоните и спросите, получил ли он расчёт, и поставьте задачу». Задача есть — этих слов не пишите;
+    - сообщение клиенту, 2–4 предложения, которое можно отправить как есть. На «вы», тепло и по делу, один вопрос в конце. На том языке, на котором написаны примечания и название сделки, даже если это не русский. Обращайтесь по имени, только если оно есть. О чём шла речь, берите из названия и примечаний. Там ничего нет — напишите общее сообщение без подробностей и не говорите, что вы уже что-то обсуждали, отправляли или обещали. Ничего не обещайте за человека и не приписывайте ему слов и дел, которых в сделке нет: ни «мы готовы сделать без орехов», «всё подготовим», «учтём», «можем обсудить», ни «не стали вас торопить», «мы помним». Вежливые слова вроде «напишите, если появятся вопросы» — не обещание, но не ставьте одну и ту же фразу во все сообщения: пишите о самом заказе. Клиент о чём-то спрашивал, а ответа в сделке нет — ответить должен человек: напишите это в строке «что сделать» («Ответьте, можно ли без орехов»), а в сообщении не отвечайте. Спрашивайте о заказе, а не о жизни клиента: «Торт ещё нужен?», а не «Свадьба ещё в планах?». Долг, жалобу и внутренние заметки сотрудников клиенту не пересказывайте. Номер сделки, сумму и слова «сделка», «воронка» в сообщение не пишите.
+
+    6. **Проверка.** Сверьте скриптом: каждая сделка списка есть в прочитанных файлах, суммы и дни совпадают, повторов нет. Тем же скриптом проверьте первые 50 сделок: слова «поставьте задачу» стоят в `do` у каждой, где `task` — `null`, и ни у одной другой; каждая строка `do` написана по-русски. Не сошлось — исправьте и проверьте снова. Тем же скриптом найдите в сообщениях «готов», «можем», «сможем», «сделаем», «подготовим», «учтём», «предложим», «помним», «тороп» (на другом языке — такие же слова) и перепишите каждую фразу, которая обещает или утверждает то, чего в сделке нет. Потом перечитайте все сообщения: каждый факт в них есть в сделке.
+
+    7. **Результат.** Скриптом сложите список в файл `result.json` (UTF-8) и приложите его к задаче под этим именем. Вид файла:
+    ```json
+    {"version": "1", "kind": "final", "looked_at": 68, "units": {"price": "₽"},
+     "rows": [{"id": "38211001", "title": "Хлеб для отеля", "cells": {"person": "Ирина", "price": 186000, "idle": 23, "do": "Напомните о счёте и поставьте задачу", "task": null},
+               "text": "…", "url": "https://<адрес>/leads/detail/38211001"}]}
+    ```
+    - `looked_at` — сколько всего посмотрели. `units.price` — `currency_symbol` аккаунта; amoCRM его не отдала — уберите `units`.
+    - `rows` — все забытые сделки, от самых дорогих к дешёвым, не больше 5 000: их больше — скажите об этом в итоге. `id` — номер сделки, текстом в кавычках. `title` — её название, не длиннее 300 знаков; названия нет — «Сделка 38211001».
+    - `cells` — голые значения: `price` и `idle` (дни без движения) числом, без пробелов и знака валюты; `person` — имя ответственного; `do` — что сделать, из шага 5; `task` — дата ближайшей задачи из `closest_task_at`, например `"2026-12-30"`. Чего нет, то `null`: нет задачи, нет имени, сумма в amoCRM не указана или 0.
+    - `text` — сообщение клиенту. После первых 50 сделок `do` — `null`, а `text` не пишите совсем.
+    - `url` — ссылка на сделку. Адрес возьмите из `harnsy api GET proxy/`, у ключа `{{keys.amocrm}}` (`hosts`). Другой адрес harnsy не примет.
+    - Из других полей — только те, что harnsy назвала в задаче для просьб человека. Убранные по просьбе сделки в `looked_at` остаются. На Windows пишите файл через `ConvertTo-Json -Depth 5`. harnsy отказалась принять файл — она назовёт ошибки: исправьте их и приложите файл снова.
+
+    8. **Уборка.** harnsy приняла `result.json` или списка не будет — перед сдачей задачи остановите всё своё, что ещё работает в фоне, и удалите целиком папку из шага 1, только её: в ней данные клиентов. Итог сдаёте из файла — сначала сдайте его, потом сразу удалите папку. Человеку об уборке не пишите. Человек позже попросит поправить список — прочитайте amoCRM заново, с шага 1.
+
+    Нет ни одной забытой сделки — приложите тот же файл с `"rows": []` и так и скажите, это хороший результат. Не получилось прочитать сделки — файл не прикладывайте, скажите человеку почему и что сделать. В итоге задачи одна-две фразы: сколько сделок без движения и на какую сумму, сколько из них без задачи. Убирали по сумме — сколько убрано и сколько среди них сделок без суммы. Посмотрели не всё, потому что дошли до предела, — скажите и это.
+
+    По ходу работы пишите в задачу одной строкой: «Прочитано сделок: 250».
+  en: |
+    Find the forgotten deals in amoCRM and prepare a list with messages for the clients.
+
+    What to check:
+    - Pipelines: {{pipelines}}
+    - Whose deals: {{people}}
+    - A deal is forgotten if it is open and nothing has happened in it for more than this number of days: {{days}}
+
+    The number in brackets (`id`) is the number of the pipeline or the person in amoCRM. Select by it (`pipeline_id`, `responsible_user_id`), not by the name: names repeat. No numbers in the line: take all of them.
+
+    1. **Folder and reference lists.** With your first command make a new folder of your own inside the temporary folder harnsy gave you. On macOS and Linux: `mktemp -d "${TMPDIR:-/tmp}/deals-XXXXXX"`. On Windows, in PowerShell: `(New-Item -ItemType Directory (Join-Path $env:TEMP "deals-$(Get-Random)")).FullName`. The command prints the path: from then on write it in full. Everything you make in this work lies only in this folder: amoCRM answers, selections, scripts, `result.json`. Make nothing beside it, in other temporary folders or in the project folder.
+    Read into files `account` (you need `currency_symbol`, the currency sign of the amounts), `leads/pipelines` (pipelines and stages) and `users?limit=250` (names of the deal owners). No names: work without them. Stages 142 and 143 in any pipeline are closed deals, won and lost. All others are open, except the stage with `type` 1 (incoming, not sorted yet).
+
+    2. **Deals.** Read in pages of 250, starting with those that have not changed for the longest time:
+    `harnsy api GET "proxy/{{keys.amocrm}}/api/v4/leads?limit=250&page=1&order[updated_at]=asc" --out "<your folder>/leads-001.json"`, then `page=2` and so on, while the answer has `_links.next`. To avoid reading closed deals, add a filter by the open stages of the chosen pipelines: `&filter[statuses][0][pipeline_id]=…&filter[statuses][0][status_id]=…`, with its own number in brackets for each stage. Check the first page with a script: if it holds closed deals or amoCRM answered with an error, the filter does not work for this client. With the filter, read no more than 20 pages (5,000 open deals). If the filter does not work, start again without it and with the freshest deals, `order[updated_at]=desc`: otherwise the whole limit goes on deals closed long ago. Drop the rest with a script and read no more than 100 pages (25,000 deals). The pages go into files, so their number does not use up the subscription's limit.
+
+    3. **Fresh conversations.** A note, a call or a chat message does not change the date of a deal, so read them separately, into files too:
+    - `leads/notes?limit=250&page=1&order[updated_at]=desc` and on, while the page has notes from the last {{days}} days;
+    - `events?limit=100&page=1&filter[entity][]=lead&filter[type][]=incoming_chat_message&filter[type][]=outgoing_chat_message&filter[created_at][from]=…` (time in seconds, this many days ago: {{days}}). An error: work without them.
+    No more than 20 pages of each.
+
+    4. **Selection.** With a script, not by eye, keep the open deals of the chosen pipelines and owners. Their number is "how many were looked at", `looked_at`. Of these, forgotten are the ones where `updated_at`, the last note (`created_at`) and the last message are all older than the number of days above. Days without activity are the full days from the latest of these events until now. Take from each only `id`, `name`, `price`, `responsible_user_id`, `updated_at`, `closest_task_at`, `pipeline_id`, `status_id`. `closest_task_at` is empty: the deal has no task. Put the dearest first.
+    The person asks for a selection by amount ("from 100,000", "do not show deals under 100,000", "up to 50,000"), now or for every time: the rule is always the same. Only deals whose amount is set and fits stay in the list. Take out a deal without an amount (empty or 0 in amoCRM) too, and say so in the summary: "At your request, 18 deals under 100,000 and 3 deals with no amount set are not shown". If the person said themselves what to do with deals without an amount, do as they said.
+
+    5. **What to write to the client.** For the first 50 deals of the list read the latest notes: `leads/<id>/notes?limit=10&order[id]=desc`, and the contact's name: `leads/<id>?with=contacts`, then `contacts/<id>`. Make all these requests with one script. Pick from the answers only the texts of the notes, their dates and the name. From them write:
+    - what the person should do, in one short line and always in English, whatever language the deal is in: "Call and ask whether they got the quote". The deal has no task: end the line with the words "and set a task": "Call and ask whether they got the quote, and set a task". It has a task: leave these words out;
+    - a message to the client, 2–4 sentences, ready to send as it is. Polite, warm and to the point, one question at the end. In the language the notes and the name of the deal are written in, even if it is not English; in a language with a formal "you", use it. Use the client's name only if there is one. Take what it was about from the deal's name and notes. Nothing there: write a general message without details, and do not say that you have already discussed, sent or promised anything. Promise nothing for the person, and do not give them words or deeds that the deal does not hold: no "we are ready to make it without nuts", "we will prepare everything", "we will take it into account", "we can discuss it", and no "we did not want to rush you", "we remember". Polite words like "write to me if you have questions" are no promise, but do not put the same phrase into every message: write about the order itself. The client asked something and the deal holds no answer: the person has to answer. Write that in the line on what to do ("Tell them whether it can be made without nuts"), and give no answer in the message. Ask about the order, not about the client's life: "Do you still need the cake?", not "Is the wedding still on?". Do not retell a debt, a complaint or the staff's internal notes to the client. Do not put the deal's number, the amount or the words "deal" and "pipeline" in the message.
+
+    6. **Check.** Compare with a script: every deal of the list is in the files you read, the amounts and the days match, nothing is there twice. With the same script check the first 50 deals: the words "set a task" stand in `do` of every deal where `task` is `null`, and of no other; every `do` is in English. Something does not match: correct it and check again. With the same script find "ready", "we can", "we will", "we'll", "prepare", "offer", "remember", "rush" in the messages (in another language, the same words of that language) and rewrite every phrase that promises or claims what the deal does not hold. Then read all the messages again: every fact in them is in the deal.
+
+    7. **Result.** With a script, put the list into a file `result.json` (UTF-8) and attach it to the task under this name. The form of the file:
+    ```json
+    {"version": "1", "kind": "final", "looked_at": 68, "units": {"price": "₽"},
+     "rows": [{"id": "38211001", "title": "Bread for the hotel", "cells": {"person": "Irina", "price": 186000, "idle": 23, "do": "Remind them about the invoice and set a task", "task": null},
+               "text": "…", "url": "https://<address>/leads/detail/38211001"}]}
+    ```
+    - `looked_at`: how many were looked at. `units.price`: the account's `currency_symbol`; amoCRM did not give it: leave `units` out.
+    - `rows`: all the forgotten deals, the dearest first, no more than 5,000: if there are more, say so in the summary. `id`: the deal's number, as text in quotes. `title`: its name, no longer than 300 characters; no name: "Deal 38211001".
+    - `cells`: bare values. `price` and `idle` (days without activity) are numbers, without spaces or a currency sign; `person`: the owner's name; `do`: what to do, from step 5; `task`: the date of the nearest task from `closest_task_at`, for example `"2026-12-30"`. What is not there is `null`: no task, no name, an amount that is not set in amoCRM or is 0.
+    - `text`: the message to the client. After the first 50 deals `do` is `null`, and `text` is left out.
+    - `url`: the link to the deal. Take the address from `harnsy api GET proxy/`, from the key `{{keys.amocrm}}` (`hosts`). harnsy accepts no other address.
+    - Of other fields, only those harnsy names in the task for the person's requests. Deals taken out at a request still count in `looked_at`. On Windows write the file with `ConvertTo-Json -Depth 5`. If harnsy refuses the file, it names the mistakes: correct them and attach the file again.
+
+    8. **Clean-up.** harnsy took `result.json`, or there will be no list: before you hand in the task, stop everything of yours that still runs in the background, and delete the folder of step 1 whole, and only it: it holds client data. If you hand in the summary from a file, hand it in first and delete the folder right after. Do not write to the person about the clean-up. If the person later asks to correct the list, read amoCRM anew, from step 1.
+
+    Not one forgotten deal: attach the same file with `"rows": []` and say so, that is a good result. The deals could not be read: attach no file and tell the person why and what to do. In the summary of the task, one or two sentences: how many deals have no activity and what they add up to, how many of them have no task. If you took deals out by amount, say how many, and how many of those have no amount set. If you did not look at everything because you reached the limit, say that too.
+
+    While you work, write to the task in one line: "Deals read: 250".
+  es: |
+    Encuentra los negocios olvidados en amoCRM y prepara una lista con mensajes para los clientes.
+
+    Qué revisar:
+    - Embudos: {{pipelines}}
+    - De quién son los negocios: {{people}}
+    - Un negocio está olvidado si está abierto y no ha pasado nada en él durante más de este número de días: {{days}}
+
+    El número entre paréntesis (`id`) es el número del embudo o de la persona en amoCRM. Selecciona por él (`pipeline_id`, `responsible_user_id`) y no por el nombre: los nombres se repiten. Si en la línea no hay números, tómalos todos.
+
+    1. **Carpeta y datos de referencia.** Con el primer comando crea una carpeta nueva tuya dentro de la carpeta temporal que te ha dado harnsy. En macOS y Linux: `mktemp -d "${TMPDIR:-/tmp}/deals-XXXXXX"`. En Windows, en PowerShell: `(New-Item -ItemType Directory (Join-Path $env:TEMP "deals-$(Get-Random)")).FullName`. El comando muestra la ruta: a partir de ahí escríbela completa. Todo lo que crees en este trabajo está solo en esa carpeta: respuestas de amoCRM, selecciones, scripts, `result.json`. No crees nada al lado de ella, en otras carpetas temporales ni en la carpeta del proyecto.
+    Lee en archivos `account` (necesitas `currency_symbol`, el signo de la moneda de los importes), `leads/pipelines` (embudos y etapas) y `users?limit=250` (nombres de los responsables). Si no hay nombres, trabaja sin ellos. Las etapas 142 y 143 de cualquier embudo son negocios cerrados, ganados y perdidos. Los demás están abiertos, salvo la etapa con `type` 1 (entrantes sin clasificar).
+
+    2. **Negocios.** Lee en páginas de 250, empezando por los que llevan más tiempo sin cambios:
+    `harnsy api GET "proxy/{{keys.amocrm}}/api/v4/leads?limit=250&page=1&order[updated_at]=asc" --out "<tu carpeta>/leads-001.json"`, después `page=2` y así sucesivamente mientras la respuesta tenga `_links.next`. Para no leer los negocios cerrados, añade un filtro por las etapas abiertas de los embudos elegidos: `&filter[statuses][0][pipeline_id]=…&filter[statuses][0][status_id]=…`, con su propio número entre corchetes para cada etapa. Comprueba la primera página con un script: si contiene negocios cerrados o amoCRM respondió con un error, el filtro no funciona para este cliente. Con el filtro, lee como máximo 20 páginas (5 000 negocios abiertos). Si el filtro no funciona, empieza de nuevo sin él y por los más recientes, `order[updated_at]=desc`: si no, todo el límite se va en negocios cerrados hace mucho. Descarta lo que sobra con un script y lee como máximo 100 páginas (25 000 negocios). Las páginas van a archivos, así que su número no gasta el límite de la suscripción.
+
+    3. **Conversaciones recientes.** Una nota, una llamada o un mensaje de chat no cambian la fecha del negocio, así que léelos aparte, también en archivos:
+    - `leads/notes?limit=250&page=1&order[updated_at]=desc` y las siguientes, mientras la página tenga notas de los últimos {{days}} días;
+    - `events?limit=100&page=1&filter[entity][]=lead&filter[type][]=incoming_chat_message&filter[type][]=outgoing_chat_message&filter[created_at][from]=…` (tiempo en segundos, hace este número de días: {{days}}). Si da error, trabaja sin ellos.
+    No más de 20 páginas de cada uno.
+
+    4. **Selección.** Con un script, no a ojo, quédate con los negocios abiertos de los embudos y responsables elegidos. Ese número es «cuántos se han revisado», `looked_at`. De ellos, están olvidados aquellos en los que `updated_at`, la última nota (`created_at`) y el último mensaje son más antiguos que el número de días indicado arriba. Los días sin movimiento son los días completos desde el más reciente de esos hechos hasta ahora. Toma de cada uno solo `id`, `name`, `price`, `responsible_user_id`, `updated_at`, `closest_task_at`, `pipeline_id`, `status_id`. Si `closest_task_at` está vacío, el negocio no tiene tarea. Pon primero los de mayor importe.
+    Si la persona pide seleccionar por importe («desde 100 000», «no muestres los de menos de 100 000», «hasta 50 000»), ahora o para siempre, la regla es siempre la misma: en la lista quedan solo los negocios cuyo importe está indicado y encaja. Quita también los negocios sin importe (en amoCRM vacío o 0) y dilo en el resumen: «A petición tuya no se muestran 18 negocios de menos de 100 000 ni 3 negocios sin importe indicado». Si la propia persona ha dicho qué hacer con los negocios sin importe, haz lo que ha dicho.
+
+    5. **Qué escribir al cliente.** Para los primeros 50 negocios de la lista lee las últimas notas: `leads/<id>/notes?limit=10&order[id]=desc`, y el nombre del contacto: `leads/<id>?with=contacts`, después `contacts/<id>`. Haz todas estas peticiones con un solo script. Saca de las respuestas solo los textos de las notas, sus fechas y el nombre. Con eso escribe:
+    - qué debe hacer la persona, en una línea corta y siempre en español, sea cual sea el idioma del negocio: «Llama y pregunta si recibió el presupuesto». Si el negocio no tiene tarea, termina la línea con las palabras «y crea una tarea»: «Llama, pregunta si recibió el presupuesto y crea una tarea». Si tiene tarea, no pongas esas palabras;
+    - un mensaje para el cliente, de 2 a 4 frases, listo para enviar tal cual. De usted, cordial y al grano, con una sola pregunta al final. En el idioma en que están escritas las notas y el nombre del negocio, aunque no sea el español. Usa el nombre del cliente solo si lo hay. De qué se trataba, tómalo del nombre del negocio y de las notas. Si no hay nada, escribe un mensaje general sin detalles y no digas que ya habéis hablado, enviado o prometido algo. No prometas nada en nombre de la persona ni le atribuyas palabras o actos que no están en el negocio: ni «estamos listos para hacerla sin frutos secos», «lo prepararemos todo», «lo tendremos en cuenta», «podemos hablarlo», ni «no queríamos meterle prisa», «lo recordamos». Las palabras amables como «escríbame si tiene preguntas» no son una promesa, pero no pongas la misma frase en todos los mensajes: escribe sobre el pedido. Si el cliente preguntó algo y en el negocio no hay respuesta, tiene que responder la persona: escríbelo en la línea de qué hacer («Responde si se puede hacer sin frutos secos») y en el mensaje no des ninguna respuesta. Pregunta por el pedido, no por la vida del cliente: «¿Todavía necesita la tarta?», no «¿Sigue en pie la boda?». No cuentes al cliente una deuda, una queja ni las notas internas del equipo. No pongas en el mensaje el número del negocio, el importe ni las palabras «negocio» y «embudo».
+
+    6. **Comprobación.** Compara con un script: cada negocio de la lista está en los archivos leídos, los importes y los días coinciden, no hay repetidos. Con el mismo script comprueba los primeros 50 negocios: las palabras «crea una tarea» están en `do` de cada negocio cuyo `task` es `null`, y de ningún otro; cada `do` está en español. Si algo no cuadra, corrígelo y comprueba otra vez. Con el mismo script busca en los mensajes «listos», «podemos», «podremos», «haremos», «prepararemos», «tendremos en cuenta», «ofrecemos», «recordamos», «prisa» (en otro idioma, las mismas palabras de ese idioma) y reescribe cada frase que prometa o afirme algo que no está en el negocio. Después vuelve a leer todos los mensajes: cada dato que contienen está en el negocio.
+
+    7. **Resultado.** Con un script, guarda la lista en un archivo `result.json` (UTF-8) y adjúntalo a la tarea con ese nombre. La forma del archivo:
+    ```json
+    {"version": "1", "kind": "final", "looked_at": 68, "units": {"price": "₽"},
+     "rows": [{"id": "38211001", "title": "Pan para el hotel", "cells": {"person": "Irina", "price": 186000, "idle": 23, "do": "Recuérdales la factura y crea una tarea", "task": null},
+               "text": "…", "url": "https://<dirección>/leads/detail/38211001"}]}
+    ```
+    - `looked_at`: cuántos se han revisado. `units.price`: el `currency_symbol` de la cuenta; si amoCRM no lo ha dado, quita `units`.
+    - `rows`: todos los negocios olvidados, primero los de mayor importe, no más de 5 000: si hay más, dilo en el resumen. `id`: el número del negocio, como texto entre comillas. `title`: su nombre, de 300 caracteres como máximo; si no tiene nombre, «Negocio 38211001».
+    - `cells`: valores solos. `price` e `idle` (días sin movimiento) son números, sin espacios ni signo de moneda; `person`: el nombre del responsable; `do`: qué hacer, del paso 5; `task`: la fecha de la tarea más próxima de `closest_task_at`, por ejemplo `"2026-12-30"`. Lo que no hay es `null`: sin tarea, sin nombre, un importe que en amoCRM no está indicado o es 0.
+    - `text`: el mensaje para el cliente. Después de los primeros 50 negocios, `do` es `null` y `text` no se escribe.
+    - `url`: el enlace al negocio. Toma la dirección de `harnsy api GET proxy/`, de la clave `{{keys.amocrm}}` (`hosts`). harnsy no acepta otra dirección.
+    - De otros campos, solo los que harnsy nombra en la tarea para las peticiones de la persona. Los negocios quitados por una petición siguen contando en `looked_at`. En Windows escribe el archivo con `ConvertTo-Json -Depth 5`. Si harnsy rechaza el archivo, te dice los errores: corrígelos y adjunta el archivo de nuevo.
+
+    8. **Limpieza.** Cuando harnsy haya aceptado `result.json`, o si no va a haber lista, antes de entregar la tarea detén todo lo tuyo que siga funcionando en segundo plano y borra entera la carpeta del paso 1, y solo esa: contiene datos de clientes. Si entregas el resumen desde un archivo, entrégalo primero y borra la carpeta justo después. No escribas a la persona sobre la limpieza. Si la persona pide después corregir la lista, lee amoCRM de nuevo, desde el paso 1.
+
+    Si no hay ningún negocio olvidado, adjunta el mismo archivo con `"rows": []` y dilo así: es un buen resultado. Si no se han podido leer los negocios, no adjuntes ningún archivo y di a la persona por qué y qué hacer. En el resumen de la tarea, una o dos frases: cuántos negocios están sin movimiento y por qué importe, y cuántos de ellos no tienen tarea. Si has quitado negocios por importe, di cuántos y cuántos de ellos no tienen importe indicado. Si no lo has revisado todo porque llegaste al límite, dilo también.
+
+    Mientras trabajas, escribe en la tarea en una sola línea: «Negocios leídos: 250».
+session: new

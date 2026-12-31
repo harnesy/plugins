@@ -1,0 +1,151 @@
+{
+  "version": "1",
+  "kind": "final",
+  "looked_at": 68,
+  "rows": [
+    {
+      "id": "1",
+      "title": "Hotel Lipa, pan para un mes",
+      "cells": {
+        "person": "Irina",
+        "price": 186000,
+        "idle": 23,
+        "do": "Recuérdales la factura",
+        "task": null
+      },
+      "text": "¡Buenos días! Le enviamos la factura del pan para el hotel y quiero asegurarme de que llegó. Si necesita cambiar la cantidad o los días de entrega, escríbame. ¿Ha podido verla?"
+    },
+    {
+      "id": "2",
+      "title": "Cadena de cafeterías Polden",
+      "cells": {
+        "person": "Oleg",
+        "price": 165000,
+        "idle": 19,
+        "do": "Ofréceles la nueva lista de precios",
+        "task": "2026-12-30"
+      },
+      "text": "¡Buenos días! Nos pidió la nueva lista de precios de pan y bollería. Ya está lista. ¿A dónde se la envío?"
+    },
+    {
+      "id": "3",
+      "title": "Comedor de la fábrica",
+      "cells": {
+        "person": "Irina",
+        "price": 148000,
+        "idle": 14,
+        "do": "Averigua quién decide",
+        "task": "2026-12-30"
+      },
+      "text": "¡Buenos días! Le enviamos una oferta de pan para el comedor. Con gusto respondo a sus preguntas. ¿Me podría decir con quién conviene hablar de las condiciones?"
+    },
+    {
+      "id": "4",
+      "title": "Cafetería Ugol, desayunos",
+      "cells": {
+        "person": "Oleg",
+        "price": 132000,
+        "idle": 11,
+        "do": "Pregunta por el lote de prueba",
+        "task": null
+      },
+      "text": "¡Buenos días! Le llevamos un lote de prueba de bollería para los desayunos. Si algo no les convenció, dígame qué. ¿Qué les pareció la bollería a sus clientes?"
+    },
+    {
+      "id": "5",
+      "title": "Restaurante Prichal, pan para la cena",
+      "cells": {
+        "person": "Irina",
+        "price": 120000,
+        "idle": 31,
+        "do": "Envía el contrato",
+        "task": null
+      },
+      "text": "¡Buenos días! Acordamos el pan para las cenas y solo falta el contrato. Quiero enviarlo directamente a quien lo vaya a revisar. ¿A qué correo lo mando?"
+    },
+    {
+      "id": "6",
+      "title": "Gimnasio Ritm, tentempiés",
+      "cells": {
+        "person": "Oleg",
+        "price": 110000,
+        "idle": 16,
+        "do": "Pregunta si les convienen los ingredientes",
+        "task": "2026-12-30"
+      },
+      "text": "¡Buenos días! Le enviamos los ingredientes y las calorías de los tentempiés para el gimnasio. Si tiene preguntas sobre los ingredientes, escríbame. ¿Le parece todo bien?"
+    },
+    {
+      "id": "7",
+      "title": "Tarta de boda, 120 invitados",
+      "cells": {
+        "person": "Irina",
+        "price": 94000,
+        "idle": 9,
+        "do": "Ayúdales a elegir el relleno",
+        "task": null
+      },
+      "text": "¡Buenos días! Después de la degustación dudaban entre dos rellenos para la tarta de boda. Si aún no lo tienen claro, díganme qué les hace dudar. ¿Con cuál se quedan?"
+    },
+    {
+      "id": "8",
+      "title": "Oficina Vektor, empanadas los viernes",
+      "cells": {
+        "person": "Oleg",
+        "price": 84000,
+        "idle": 12,
+        "do": "Acuerda la primera entrega",
+        "task": "2026-12-30"
+      },
+      "text": "¡Buenos días! Quería que lleváramos empanadas a la oficina los viernes. Solo falta elegir la primera entrega. ¿Qué viernes empezamos?"
+    },
+    {
+      "id": "9",
+      "title": "Tarta para el aniversario de una empresa",
+      "cells": {
+        "person": "Irina",
+        "price": 72000,
+        "idle": 10,
+        "do": "Pregunta por el boceto",
+        "task": "2026-12-30"
+      },
+      "text": "¡Buenos días! Le enviamos el boceto de la tarta para el aniversario de la empresa. Si hay que cambiar algo, escríbame. ¿Ha podido enseñárselo a dirección?"
+    },
+    {
+      "id": "10",
+      "title": "Centro infantil Raduga, tartas para fiestas",
+      "cells": {
+        "person": "Oleg",
+        "price": 55000,
+        "idle": 17,
+        "do": "Averigua la fecha de la fiesta",
+        "task": "2026-12-30"
+      },
+      "text": "¡Buenos días! Nos preguntó por tartas sin frutos secos para fiestas infantiles. Sí, las hacemos. ¿Cuándo es la próxima fiesta?"
+    },
+    {
+      "id": "11",
+      "title": "Cupcakes para una fiesta de empresa, 150 unidades",
+      "cells": {
+        "person": "Irina",
+        "price": 38000,
+        "idle": 8,
+        "do": "Pregunta qué han decidido",
+        "task": "2026-12-30"
+      },
+      "text": "¡Buenos días! Le calculamos el precio de 150 cupcakes para la fiesta de empresa. Si ha cambiado la cantidad, escríbame la nueva. ¿Qué han decidido?"
+    },
+    {
+      "id": "12",
+      "title": "Tarta de bautizo",
+      "cells": {
+        "person": "Oleg",
+        "price": 36000,
+        "idle": 26,
+        "do": "Confirma la fecha",
+        "task": null
+      },
+      "text": "¡Buenos días! Nos preguntó por una tarta de bautizo e iba a decirnos la fecha más adelante. ¿Ya la tiene?"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+Hello! I need your help as the amoCRM admin: please make a key for a program called harnsy. With it, harnsy will read our deals once a week and prepare a list of those that have stalled. harnsy will not change anything in amoCRM.
+
+You will need the email of your amoCRM account: a code will arrive there.
+
+1. Create the connection
+In amoCRM, open «amoМаркет» (the marketplace) and press ··· → «Создать интеграцию» (Create integration). Then choose the top row, «Внешняя интеграция» (External integration).
+
+IMPORTANT. Use «Внешняя интеграция» (External integration) only. Do not press «Приватная интеграция» (Private integration): it is for developers, amoCRM asks for your passport there and turns off its support for good.
+
+2. Fill in four fields
+Link: https://harnsy.dev
+Name: harnsy
+«Описание» (Description): harnsy
+In «Предоставить доступ» (Grant access) tick «Доступ к данным аккаунта» (Access to account data), even if it says «Все» (All), and press «Сохранить» (Save).
+
+3. Enter the code from the email
+Press «Отправить код» (Send code). Within a couple of minutes you will get an email, «amoCRM verification code», with six digits. No email? Look in Spam.
+Seeing «Упс!» (Oops!) in amoCRM? That happens when your amoCRM trial or subscription has ended. Renew it and request the code again.
+
+4. Copy the key
+«Установленные» (Installed) → harnsy → «Ключи и доступы» (Keys and access) → «Сгенерировать токен» (Generate token). Choose the longest term. You can type the date, day first, for example 01.12.2031. Press that day in the calendar. Then press «Подтвердить» (Confirm) and copy the key. amoCRM shows it only once.
+
+5. Give two things to the person who asked you
+- your amoCRM address, for example company.amocrm.ru;
+- the key, in full.
+The key opens your amoCRM data, like a password. The best way is to paste it yourself on the pack's page in harnsy, on the computer of the person who asked. If that is not possible, send the key privately, not to a group chat, and delete the message once everything works.
+
+If you change your mind, turn off the harnsy integration in amoCRM and the key stops working at once.
